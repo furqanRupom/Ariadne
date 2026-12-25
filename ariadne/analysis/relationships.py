@@ -35,7 +35,11 @@ def _group(path: str) -> str:
 
 def _resolve_relative(base_dir: str, specifier: str, ctx: ProjectContext) -> str | None:
     """Resolve a relative import specifier to an existing file in the scan."""
-    parts = [p for p in (base_dir + "/" + specifier if base_dir else specifier).split("/") if p and p != "."]
+    parts = [
+        p
+        for p in (base_dir + "/" + specifier if base_dir else specifier).split("/")
+        if p and p != "."
+    ]
     clean = []
     for part in parts:
         if part == "..":
@@ -45,8 +49,7 @@ def _resolve_relative(base_dir: str, specifier: str, ctx: ProjectContext) -> str
             clean.append(part)
     base = "/".join(clean)
     candidates = [
-        base + ext
-        for ext in (".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".go", ".rs")
+        base + ext for ext in (".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".go", ".rs")
     ]
     candidates += [
         base + "/__init__.py",

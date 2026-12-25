@@ -18,7 +18,9 @@ MAX_STRUCTURE_NODES = 90
 MAX_ROUTES = 14
 
 _ROUTE_PATTERNS = (
-    re.compile(r"""@(?:app|router|api|bp|blueprint)\.(?:get|post|put|patch|delete|route)\(\s*['"]([^'"]+)['"]"""),
+    re.compile(
+        r"""@(?:app|router|api|bp|blueprint)\.(?:get|post|put|patch|delete|route)\(\s*['"]([^'"]+)['"]"""
+    ),
     re.compile(r"""(?:app|router|server)\.(?:get|post|put|patch|delete)\(\s*['"]([^'"]+)['"]"""),
     re.compile(r"""path\(\s*['"]([^'"]+)['"]"""),
 )
@@ -49,7 +51,9 @@ def _italic(text: str) -> str:
     return f"<i>{escape_label(text)}</i>"
 
 
-def structure_diagram(result: ScanResult, *, max_depth: int = 3, max_nodes: int = MAX_STRUCTURE_NODES) -> str:
+def structure_diagram(
+    result: ScanResult, *, max_depth: int = 3, max_nodes: int = MAX_STRUCTURE_NODES
+) -> str:
     """Generate a Mermaid flowchart of the directory tree with recognized files."""
     lines = ["graph TD"]
     root_id = node_id("root", result.tree.path)
@@ -60,7 +64,9 @@ def structure_diagram(result: ScanResult, *, max_depth: int = 3, max_nodes: int 
         nonlocal count
         if depth > max_depth or count >= max_nodes:
             return
-        children = sorted(node.children, key=lambda c: (not isinstance(c, DirectoryNode), c.name.lower()))
+        children = sorted(
+            node.children, key=lambda c: (not isinstance(c, DirectoryNode), c.name.lower())
+        )
         for child in children:
             if count >= max_nodes:
                 return
@@ -109,7 +115,8 @@ def architecture_diagram(report: ProjectReport) -> str:
     core_dirs = [
         name
         for name in top_names
-        if name in known_guide and known_guide[name].category in {"source", "architecture", "testing"}
+        if name in known_guide
+        and known_guide[name].category in {"source", "architecture", "testing"}
     ]
     if not core_dirs:
         core_dirs = top_names[:8]
@@ -173,7 +180,9 @@ def relationships_diagram(report: ProjectReport) -> str | None:
     for edge in report.dependencies[:60]:
         source = node_id("dep", edge.source)
         target = node_id("dep", edge.target)
-        lines.append(f'  {source}["{escape_label(edge.source)}"] --> {target}["{escape_label(edge.target)}"]')
+        lines.append(
+            f'  {source}["{escape_label(edge.source)}"] --> {target}["{escape_label(edge.target)}"]'
+        )
     if len(report.dependencies) > 60:
         lines.append(f"  %% {len(report.dependencies) - 60} additional dependency edge(s) omitted")
     return _format_diagram("Module relationships", "\n".join(lines))
@@ -229,7 +238,9 @@ def flow_diagram(report: ProjectReport, result: ScanResult) -> str | None:
     for route, source in routes[:MAX_ROUTES]:
         rid = node_id("route", route, source)
         lines.append(f"  {entry_node} --> {rid}")
-    return _format_diagram("Application flow (inferred from literal route definitions)", "\n".join(lines))
+    return _format_diagram(
+        "Application flow (inferred from literal route definitions)", "\n".join(lines)
+    )
 
 
 def generate_all_diagrams(report: ProjectReport, result: ScanResult) -> dict[str, str]:

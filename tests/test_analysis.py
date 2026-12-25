@@ -103,7 +103,9 @@ class AnalysisTests(unittest.TestCase):
             },
         )
         report = explain_project(scan_directory(self.root))
-        self.assertTrue(any(e.path == ".env" and e.category == "safety" for e in report.notable_files))
+        self.assertTrue(
+            any(e.path == ".env" and e.category == "safety" for e in report.notable_files)
+        )
         self.assertTrue(any("strange_folder" in u for u in report.unknowns))
         serialized = str(report.to_dict())
         self.assertNotIn("supersecret", serialized)

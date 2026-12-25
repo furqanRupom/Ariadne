@@ -22,7 +22,9 @@ class CliTests(unittest.TestCase):
             {
                 ".gitignore": "scratch.txt\n",
                 "README.md": "# Demo\n",
-                "pyproject.toml": '[project]\nname="demo"\n[project.scripts]\ndemo = "demo.cli:main"\n',
+                "pyproject.toml": (
+                    '[project]\nname="demo"\n[project.scripts]\ndemo = "demo.cli:main"\n'
+                ),
                 "demo/__init__.py": "",
                 "demo/cli.py": "def main(): pass\n",
                 "demo/app.py": "from demo import cli\n",
@@ -60,6 +62,12 @@ class CliTests(unittest.TestCase):
         self.assertIn("Project README", out)
         self.assertNotIn("scratch.txt", out)
 
+    def test_color_output(self) -> None:
+        code, out, _ = self.run_cli("tree", str(self.root), "--color")
+        self.assertEqual(code, 0)
+        self.assertIn("\033[", out)
+        self.assertIn("\033[0m", out)
+
     def test_explain_command(self) -> None:
         code, out, _ = self.run_cli("explain", str(self.root / "demo"), "--no-color")
         self.assertEqual(code, 0)
@@ -85,9 +93,7 @@ class CliTests(unittest.TestCase):
         self.assertIn("```mermaid", target.read_text(encoding="utf-8"))
 
         # Overwrite protection.
-        code, _, err = self.run_cli(
-            "export", str(self.root), "--output", str(target), "--no-color"
-        )
+        code, _, err = self.run_cli("export", str(self.root), "--output", str(target), "--no-color")
         self.assertEqual(code, 1)
         self.assertIn("already exists", err)
         code, _, _ = self.run_cli(

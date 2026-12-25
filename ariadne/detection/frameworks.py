@@ -71,7 +71,14 @@ def _pyproject_mentions(ctx: ProjectContext, *terms: str) -> list[str]:
 def detect_docker(ctx: ProjectContext) -> list[str]:
     return _existing(
         ctx,
-        ("Dockerfile", "docker-compose.yml", "docker-compose.yaml", "compose.yml", "compose.yaml", ".dockerignore"),
+        (
+            "Dockerfile",
+            "docker-compose.yml",
+            "docker-compose.yaml",
+            "compose.yml",
+            "compose.yaml",
+            ".dockerignore",
+        ),
     )
 
 
@@ -92,7 +99,15 @@ def detect_github_actions(ctx: ProjectContext) -> list[str]:
 def detect_python_packaging(ctx: ProjectContext) -> list[str]:
     return _existing(
         ctx,
-        ("pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "Pipfile", "uv.lock", "poetry.lock"),
+        (
+            "pyproject.toml",
+            "setup.py",
+            "setup.cfg",
+            "requirements.txt",
+            "Pipfile",
+            "uv.lock",
+            "poetry.lock",
+        ),
     )
 
 
@@ -104,7 +119,14 @@ def detect_python_packaging(ctx: ProjectContext) -> list[str]:
 def detect_node(ctx: ProjectContext) -> list[str]:
     return _existing(
         ctx,
-        ("package.json", "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb", "bun.lock"),
+        (
+            "package.json",
+            "package-lock.json",
+            "yarn.lock",
+            "pnpm-lock.yaml",
+            "bun.lockb",
+            "bun.lock",
+        ),
     )
 
 
@@ -132,7 +154,9 @@ def detect_cargo(ctx: ProjectContext) -> list[str]:
     description="JVM project built with Maven or Gradle.",
 )
 def detect_jvm_build(ctx: ProjectContext) -> list[str]:
-    return _root_matches(ctx, "pom.xml", "build.gradle", "build.gradle.kts", "settings.gradle*", "gradlew", "mvnw")
+    return _root_matches(
+        ctx, "pom.xml", "build.gradle", "build.gradle.kts", "settings.gradle*", "gradlew", "mvnw"
+    )
 
 
 @REGISTRY.detector(
@@ -141,9 +165,9 @@ def detect_jvm_build(ctx: ProjectContext) -> list[str]:
     description=".NET solution or project files.",
 )
 def detect_dotnet(ctx: ProjectContext) -> list[str]:
-    return [p for p in _root_matches(ctx, "*.sln", "*.csproj", "*.fsproj", "global.json")] + _existing(
-        ctx, ("Program.cs",)
-    )
+    return [
+        p for p in _root_matches(ctx, "*.sln", "*.csproj", "*.fsproj", "global.json")
+    ] + _existing(ctx, ("Program.cs",))
 
 
 @REGISTRY.detector(
@@ -192,7 +216,9 @@ def detect_terraform(ctx: ProjectContext) -> list[str]:
     description="Kubernetes manifests or Helm chart.",
 )
 def detect_k8s(ctx: ProjectContext) -> list[str]:
-    evidence = _existing(ctx, ("Chart.yaml", "values.yaml", "kustomization.yaml", "kustomization.yml"))
+    evidence = _existing(
+        ctx, ("Chart.yaml", "values.yaml", "kustomization.yaml", "kustomization.yml")
+    )
     evidence += [p for p in _root_matches(ctx, "deployment*.yaml", "service*.yaml")][:4]
     return list(dict.fromkeys(evidence))[:10]
 
@@ -327,7 +353,9 @@ def detect_vite(ctx: ProjectContext) -> list[str]:
     description="Angular web framework.",
 )
 def detect_angular(ctx: ProjectContext) -> list[str]:
-    return list(dict.fromkeys(_existing(ctx, ("angular.json",)) + _package_deps(ctx, "@angular/core")))[:6]
+    return list(
+        dict.fromkeys(_existing(ctx, ("angular.json",)) + _package_deps(ctx, "@angular/core"))
+    )[:6]
 
 
 @REGISTRY.detector(

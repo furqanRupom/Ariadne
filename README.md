@@ -204,6 +204,7 @@ Adding a framework detector takes one function and one decorator:
 from ariadne.detection.registry import REGISTRY
 from ariadne.models import DetectionCategory
 
+
 @REGISTRY.detector(
     name="MyFramework",
     category=DetectionCategory.FRAMEWORK,

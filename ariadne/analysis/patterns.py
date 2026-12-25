@@ -25,9 +25,7 @@ def _dirs(ctx: ProjectContext, parent: str = "") -> set[str]:
     return result
 
 
-def _with_evidence(
-    ctx: ProjectContext, names: set[str], parent: str = ""
-) -> list[str]:
+def _with_evidence(ctx: ProjectContext, names: set[str], parent: str = "") -> list[str]:
     prefix = parent.strip("/") + "/" if parent else ""
     return [prefix + name for name in sorted(names) if ctx.has_dir(prefix + name)]
 
@@ -37,7 +35,9 @@ def detect_patterns(ctx: ProjectContext) -> list[Explanation]:
     patterns: list[Explanation] = []
     top = _dirs(ctx)
 
-    def add(title: str, purpose: str, evidence: list[str], confidence: Confidence = Confidence.INFERRED) -> None:
+    def add(
+        title: str, purpose: str, evidence: list[str], confidence: Confidence = Confidence.INFERRED
+    ) -> None:
         if not evidence:
             return
         patterns.append(
@@ -52,7 +52,9 @@ def detect_patterns(ctx: ProjectContext) -> list[Explanation]:
         )
 
     # Monorepo / multi-package workspace (strongest, manifest-backed).
-    workspace = [p for p in ("pnpm-workspace.yaml", "lerna.json", "nx.json", "turbo.json") if ctx.has_file(p)]
+    workspace = [
+        p for p in ("pnpm-workspace.yaml", "lerna.json", "nx.json", "turbo.json") if ctx.has_file(p)
+    ]
     if workspace:
         packages = _with_evidence(ctx, {"packages", "apps", "libs", "services"}, "")
         add(
@@ -64,7 +66,8 @@ def detect_patterns(ctx: ProjectContext) -> list[Explanation]:
     elif {"packages", "apps"} <= top:
         add(
             "Multi-package repository",
-            "Separate packages ('packages') and deployable applications ('apps') live side by side.",
+            "Separate packages ('packages') and deployable applications ('apps') "
+            "live side by side.",
             _with_evidence(ctx, {"packages", "apps"}),
         )
 
@@ -82,7 +85,8 @@ def detect_patterns(ctx: ProjectContext) -> list[Explanation]:
     if len(clean) >= 2:
         add(
             "Clean / layered architecture",
-            "Directories separate domain logic, application use cases, and infrastructure concerns.",
+            "Directories separate domain logic, application use cases, "
+            "and infrastructure concerns.",
             clean,
         )
     elif _with_evidence(ctx, {"ports", "adapters"}):
@@ -111,12 +115,15 @@ def detect_patterns(ctx: ProjectContext) -> list[Explanation]:
         parent, _, name = path.rpartition("/")
         if name in layer_names and parent.count("/") <= 2:
             grouped[parent].add(name)
-    best_parent, best_found = max(grouped.items(), key=lambda item: len(item[1]), default=("", set()))
+    best_parent, best_found = max(
+        grouped.items(), key=lambda item: len(item[1]), default=("", set())
+    )
     if len(best_found) >= 3:
         prefix = best_parent + "/" if best_parent else ""
         add(
             "Layered application structure",
-            "Code is separated into technical layers such as API/routes, models, schemas, and services.",
+            "Code is separated into technical layers such as API/routes, models, "
+            "schemas, and services.",
             [prefix + name for name in sorted(best_found)[:8]],
         )
 
@@ -133,7 +140,9 @@ def detect_patterns(ctx: ProjectContext) -> list[Explanation]:
     # Plugin architecture.
     for plugin_dir in ("plugins", "extensions", "addons"):
         if ctx.has_dir(plugin_dir):
-            children = [p for p in ctx.dir_paths if p.startswith(plugin_dir + "/") and p.count("/") == 1]
+            children = [
+                p for p in ctx.dir_paths if p.startswith(plugin_dir + "/") and p.count("/") == 1
+            ]
             add(
                 "Plugin / extension architecture",
                 "Optional capabilities are organized as separate plugin modules.",
@@ -150,11 +159,16 @@ def detect_patterns(ctx: ProjectContext) -> list[Explanation]:
             if len(ctx.files_under(f"{parent}/{name}")) >= 2:
                 structural[name] = internal
         if len(structural) >= 3:
-            common = set.intersection(*(v for v in structural.values() if v)) if all(structural.values()) else set()
+            common = (
+                set.intersection(*(v for v in structural.values() if v))
+                if all(structural.values())
+                else set()
+            )
             if common or all(len(v) >= 2 for v in structural.values()):
                 add(
                     "Feature-based organization",
-                    "Code appears grouped by feature/domain module rather than purely by technical layer.",
+                    "Code appears grouped by feature/domain module rather than "
+                    "purely by technical layer.",
                     [f"{parent}/{name}" for name in sorted(structural)[:6]],
                 )
                 break
@@ -166,7 +180,8 @@ def detect_patterns(ctx: ProjectContext) -> list[Explanation]:
     if len(shared) >= 2:
         add(
             "Mirrored test layout",
-            "Test directories mirror the source tree, making it easier to locate tests for a module.",
+            "Test directories mirror the source tree, making it easier to locate "
+            "tests for a module.",
             [f"src/{name}" for name in shared[:4]] + [f"tests/{name}" for name in shared[:4]],
         )
 
@@ -177,7 +192,8 @@ def detect_patterns(ctx: ProjectContext) -> list[Explanation]:
         add(
             "Command-line application",
             "Structure is oriented around CLI commands rather than a web frontend.",
-            _with_evidence(ctx, {"cli", "commands"}) + [p for p in ("__main__.py", "pyproject.toml") if ctx.has_file(p)],
+            _with_evidence(ctx, {"cli", "commands"})
+            + [p for p in ("__main__.py", "pyproject.toml") if ctx.has_file(p)],
         )
 
     return patterns

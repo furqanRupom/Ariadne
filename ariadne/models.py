@@ -3,19 +3,19 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 
 
-class Confidence(str, Enum):
+class Confidence(StrEnum):
     """How strongly a claim is backed by evidence in the project."""
 
-    KNOWN = "known"          # Explicit marker (e.g. package.json, manage.py).
-    INFERRED = "inferred"    # Matches a widely used naming convention.
-    UNKNOWN = "unknown"      # No reliable evidence; do not pretend to know.
+    KNOWN = "known"  # Explicit marker (e.g. package.json, manage.py).
+    INFERRED = "inferred"  # Matches a widely used naming convention.
+    UNKNOWN = "unknown"  # No reliable evidence; do not pretend to know.
 
 
-class DetectionCategory(str, Enum):
+class DetectionCategory(StrEnum):
     LANGUAGE = "language"
     FRAMEWORK = "framework"
     PROJECT_TYPE = "project_type"
@@ -174,8 +174,7 @@ class ProjectReport:
             "notable_files": [_explanation_to_dict(e) for e in self.notable_files],
             "unknowns": list(self.unknowns),
             "dependencies": [
-                {"source": e.source, "target": e.target, "kind": e.kind}
-                for e in self.dependencies
+                {"source": e.source, "target": e.target, "kind": e.kind} for e in self.dependencies
             ],
             "diagrams": dict(self.diagrams),
             "caveats": list(self.caveats),

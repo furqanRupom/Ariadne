@@ -74,6 +74,7 @@ that do not exist and attaches them to the resulting `Detection`:
 from ariadne.detection.registry import REGISTRY
 from ariadne.models import DetectionCategory
 
+
 @REGISTRY.detector(
     name="Alembic",
     category=DetectionCategory.TOOLING,

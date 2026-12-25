@@ -74,7 +74,9 @@ def render_tree(
             return
         if max_depth is not None and depth >= max_depth:
             return
-        children: list[Node] = [c for c in node.children if not dirs_only or isinstance(c, DirectoryNode)]
+        children: list[Node] = [
+            c for c in node.children if not dirs_only or isinstance(c, DirectoryNode)
+        ]
         children.sort(key=lambda c: (not isinstance(c, DirectoryNode), c.name.lower()))
         for index, child in enumerate(children):
             if emitted >= max_lines:
@@ -92,7 +94,8 @@ def render_tree(
                 )
                 if explanation.confidence != Confidence.UNKNOWN:
                     note = f"  — {explanation.title}"
-            text = f"{prefix}{connector}{style(label, '1;34' if isinstance(child, DirectoryNode) else '0')}{style(note, '2')}"
+            color_code = "1;34" if isinstance(child, DirectoryNode) else "0"
+            text = f"{prefix}{connector}{style(label, color_code)}{style(note, '2')}"
             lines.append(text)
             emitted += 1
             if isinstance(child, DirectoryNode):
@@ -109,7 +112,9 @@ def top_level_directories(result: ScanResult) -> list[str]:
     return sorted((d.name for d in result.tree.directories), key=str.lower)
 
 
-def find_entry_points(ctx: ProjectContext, detections: list[Detection] | None = None) -> list[Explanation]:
+def find_entry_points(
+    ctx: ProjectContext, detections: list[Detection] | None = None
+) -> list[Explanation]:
     """Identify likely application entry points from manifests and known paths."""
     found: dict[str, Explanation] = {}
 
@@ -121,7 +126,9 @@ def find_entry_points(ctx: ProjectContext, detections: list[Detection] | None = 
             path=canonical,
             title=title,
             purpose=purpose,
-            confidence=Confidence.KNOWN if reason.startswith(("Declared", "Framework")) else Confidence.INFERRED,
+            confidence=Confidence.KNOWN
+            if reason.startswith(("Declared", "Framework"))
+            else Confidence.INFERRED,
             reason=reason,
             category="entry_point",
         )
@@ -135,7 +142,12 @@ def find_entry_points(ctx: ProjectContext, detections: list[Detection] | None = 
                 for key in ("main", "module"):
                     value = data.get(key)
                     if isinstance(value, str):
-                        add(value.lstrip("./"), "Declared JS entry point", "Module entry declared in package.json.", f"Declared by package.json ({key})")
+                        add(
+                            value.lstrip("./"),
+                            "Declared JS entry point",
+                            "Module entry declared in package.json.",
+                            f"Declared by package.json ({key})",
+                        )
                 scripts = data.get("scripts")
                 if isinstance(scripts, dict):
                     start = scripts.get("start") or scripts.get("dev")
@@ -143,7 +155,12 @@ def find_entry_points(ctx: ProjectContext, detections: list[Detection] | None = 
                         for token in start.split():
                             candidate = token.lstrip("./")
                             if candidate.endswith((".js", ".mjs", ".cjs", ".ts", ".tsx")):
-                                add(candidate, "Declared start script target", "File referenced by npm start/dev.", "Declared by package.json (scripts)")
+                                add(
+                                    candidate,
+                                    "Declared start script target",
+                                    "File referenced by npm start/dev.",
+                                    "Declared by package.json (scripts)",
+                                )
                                 break
         except (ValueError, TypeError):
             pass
@@ -153,9 +170,13 @@ def find_entry_points(ctx: ProjectContext, detections: list[Detection] | None = 
         try:
             data = tomllib.loads(pyproject)
             scripts: dict[str, object] = {}
-            if isinstance(data.get("project"), dict) and isinstance(data["project"].get("scripts"), dict):
+            if isinstance(data.get("project"), dict) and isinstance(
+                data["project"].get("scripts"), dict
+            ):
                 scripts.update(data["project"]["scripts"])
-            poetry = data.get("tool", {}).get("poetry", {}) if isinstance(data.get("tool"), dict) else {}
+            poetry = (
+                data.get("tool", {}).get("poetry", {}) if isinstance(data.get("tool"), dict) else {}
+            )
             if isinstance(poetry, dict) and isinstance(poetry.get("scripts"), dict):
                 scripts.update(poetry["scripts"])
             for command in scripts.values():
@@ -164,7 +185,9 @@ def find_entry_points(ctx: ProjectContext, detections: list[Detection] | None = 
                 match = re.search(r"([A-Za-z_][\w.]*):([A-Za-z_]\w*)", command)
                 if match:
                     module = match.group(1).replace(".", "/") + ".py"
-                    is_server = any(word in command for word in ("uvicorn", "gunicorn", "hypercorn"))
+                    is_server = any(
+                        word in command for word in ("uvicorn", "gunicorn", "hypercorn")
+                    )
                     add(
                         module,
                         "Declared web server module" if is_server else "Declared console script",
@@ -195,23 +218,66 @@ def find_entry_points(ctx: ProjectContext, detections: list[Detection] | None = 
                 break
 
     if ctx.has_file("manage.py"):
-        add("manage.py", "Django CLI entry point", "Runs Django management commands.", "Framework entry point (Django)")
+        add(
+            "manage.py",
+            "Django CLI entry point",
+            "Runs Django management commands.",
+            "Framework entry point (Django)",
+        )
     for path in ("wsgi.py", "asgi.py"):
         if ctx.has_file(path):
-            add(path, "Python web server entry point", "WSGI/ASGI application hook for web servers.", "Framework entry point")
-    if ctx.has_file("next.config.js") or ctx.has_file("next.config.mjs") or ctx.has_file("next.config.ts"):
-        add("app/page.tsx", "Next.js root route", "Default root page in the App Router.", "Framework convention (Next.js)")
-        add("pages/index.tsx", "Next.js root route", "Default root page in the Pages Router.", "Framework convention (Next.js)")
-        add("pages/index.js", "Next.js root route", "Default root page in the Pages Router.", "Framework convention (Next.js)")
+            add(
+                path,
+                "Python web server entry point",
+                "WSGI/ASGI application hook for web servers.",
+                "Framework entry point",
+            )
+    if (
+        ctx.has_file("next.config.js")
+        or ctx.has_file("next.config.mjs")
+        or ctx.has_file("next.config.ts")
+    ):
+        add(
+            "app/page.tsx",
+            "Next.js root route",
+            "Default root page in the App Router.",
+            "Framework convention (Next.js)",
+        )
+        add(
+            "pages/index.tsx",
+            "Next.js root route",
+            "Default root page in the Pages Router.",
+            "Framework convention (Next.js)",
+        )
+        add(
+            "pages/index.js",
+            "Next.js root route",
+            "Default root page in the Pages Router.",
+            "Framework convention (Next.js)",
+        )
     for path in ("app/main.go", "cmd/main.go", "main.go"):
         add(path, "Go entry point", "Package main where execution begins.", "Go convention")
     for path in ("src/main.rs", "main.rs"):
-        add(path, "Rust entry point", "Crate main function where execution begins.", "Rust convention")
-    add("Program.cs", ".NET entry point", "Top-level statements or Main method starting the application.", ".NET convention")
+        add(
+            path,
+            "Rust entry point",
+            "Crate main function where execution begins.",
+            "Rust convention",
+        )
+    add(
+        "Program.cs",
+        ".NET entry point",
+        "Top-level statements or Main method starting the application.",
+        ".NET convention",
+    )
 
     # Generic conventions.
     generic = (
-        ("__main__.py", "Package execution entry point", "Runs when the package is invoked with python -m."),
+        (
+            "__main__.py",
+            "Package execution entry point",
+            "Runs when the package is invoked with python -m.",
+        ),
         ("main.py", "Likely main script", "Common starting point for Python applications."),
         ("app.py", "Likely application module", "Common starting point for Python web apps."),
         ("src/main.py", "Likely main module", "Common starting point inside a src layout."),
@@ -230,7 +296,12 @@ def find_entry_points(ctx: ProjectContext, detections: list[Detection] | None = 
     # Go cmd/<name>/main.go binaries.
     for path in sorted(ctx.file_paths):
         if path.startswith("cmd/") and path.endswith("/main.go") and path.count("/") == 2:
-            add(path, "Go command binary", "Standalone executable entry point under cmd/.", "Go convention")
+            add(
+                path,
+                "Go command binary",
+                "Standalone executable entry point under cmd/.",
+                "Go convention",
+            )
 
     return sorted(found.values(), key=lambda e: e.path)
 

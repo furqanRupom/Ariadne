@@ -37,7 +37,11 @@ class ScannerTests(unittest.TestCase):
 
     def test_default_ignores_and_gitignore(self) -> None:
         result = scan_directory(self.root)
-        paths = set(result.file_paths) if hasattr(result, "file_paths") else {f.path for f in result.files}
+        paths = (
+            set(result.file_paths)
+            if hasattr(result, "file_paths")
+            else {f.path for f in result.files}
+        )
         self.assertIn("README.md", paths)
         self.assertIn("src/app/helper.py", paths)
         self.assertIn("src/app/.env", paths)

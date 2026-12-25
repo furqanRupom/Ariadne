@@ -1,8 +1,7 @@
 """Example HTTP routes."""
 
-from fastapi import APIRouter
-
 from app.services import greet
+from fastapi import APIRouter
 
 router = APIRouter()
 

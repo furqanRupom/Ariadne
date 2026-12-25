@@ -38,9 +38,7 @@ class FunctionDetector(Detector):
             return detections
         evidence = tuple(
             dict.fromkeys(
-                path
-                for candidate in items
-                if (path := ctx.resolve(candidate)) is not None
+                path for candidate in items if (path := ctx.resolve(candidate)) is not None
             )
         )
         if not evidence:

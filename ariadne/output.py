@@ -47,7 +47,7 @@ class Printer:
     def style(self, text: str, *styles: str) -> str:
         if not self.color or not styles:
             return text
-        prefix = "".join(f"\033[{__CODES[s]}m" for s in styles if s in _CODES)
+        prefix = "".join(f"\033[{_CODES[s]}m" for s in styles if s in _CODES)
         return f"{prefix}{text}\033[0m" if prefix else text
 
     def heading(self, text: str) -> None:

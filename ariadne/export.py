@@ -35,7 +35,8 @@ def format_mermaid_markdown(report: ProjectReport, diagrams: dict[str, str]) -> 
     lines.append("")
     lines.append(f"- Root: `{report.root}`")
     lines.append(
-        f"- Files: {stats['files']} | Directories: {stats['directories']} | Total size: {stats['total_size']}"
+        f"- Files: {stats['files']} | Directories: {stats['directories']} "
+        f"| Total size: {stats['total_size']}"
     )
     lines.append(
         f"- Top extensions: {stats['top_extensions']} | Scan time: {stats['duration_seconds']}s"
@@ -61,9 +62,13 @@ def format_mermaid_markdown(report: ProjectReport, diagrams: dict[str, str]) -> 
         lines.append(f"## {title}")
         lines.append("")
         for item in items:
-            label = f"`{item.path}`" if item.path and item.path != report.root else "_(project-wide)_"
+            label = (
+                f"`{item.path}`" if item.path and item.path != report.root else "_(project-wide)_"
+            )
             suffix = f" — `{item.reason}`" if show_reason and item.reason else ""
-            lines.append(f"- **{item.title}** ({item.confidence.value}) {label}: {item.purpose}{suffix}")
+            lines.append(
+                f"- **{item.title}** ({item.confidence.value}) {label}: {item.purpose}{suffix}"
+            )
         lines.append("")
 
     section("Entry points", report.entry_points, show_reason=True)
@@ -74,7 +79,9 @@ def format_mermaid_markdown(report: ProjectReport, diagrams: dict[str, str]) -> 
     if report.unknowns:
         lines.append("## Not classified")
         lines.append("")
-        lines.append("Ariadne could not determine the purpose of these items from common conventions:")
+        lines.append(
+            "Ariadne could not determine the purpose of these items from common conventions:"
+        )
         lines.append("")
         for unknown in report.unknowns:
             lines.append(f"- `{unknown}`")
@@ -111,7 +118,9 @@ def _write_output(content: str, output: str | Path, force: bool) -> Path:
     return path
 
 
-def export_mermaid(report: ProjectReport, diagrams: dict[str, str], output: str | Path, *, force: bool = False) -> Path:
+def export_mermaid(
+    report: ProjectReport, diagrams: dict[str, str], output: str | Path, *, force: bool = False
+) -> Path:
     """Export a Mermaid Markdown report to ``output``."""
     return _write_output(format_mermaid_markdown(report, diagrams), output, force)
 

@@ -14,7 +14,15 @@ from ariadne.analysis.patterns import detect_patterns
 from ariadne.detection import detect_all
 from ariadne.detection.base import ProjectContext
 from ariadne.knowledge import explain_directory, explain_file
-from ariadne.models import Confidence, Detection, DirectoryNode, Explanation, FileNode, ProjectReport, ScanResult
+from ariadne.models import (
+    Confidence,
+    Detection,
+    DirectoryNode,
+    Explanation,
+    FileNode,
+    ProjectReport,
+    ScanResult,
+)
 
 MAX_NOTABLE_FILES = 45
 MAX_GUIDE_ITEMS = 30
@@ -55,7 +63,11 @@ def explain_project(
                 continue
             else:
                 continue
-        if directory.depth == 1 or explanation.category in {"architecture", "infrastructure", "testing"}:
+        if directory.depth == 1 or explanation.category in {
+            "architecture",
+            "infrastructure",
+            "testing",
+        }:
             guide.append(explanation)
 
     guide = sorted(guide, key=lambda e: (e.path.count("/"), e.path.lower()))[:MAX_GUIDE_ITEMS]
@@ -123,7 +135,9 @@ def _find_node(result: ScanResult, rel: str) -> DirectoryNode | FileNode | None:
     return current
 
 
-def explain_path(result: ScanResult, target: str) -> tuple[Explanation | None, list[Explanation], int, int]:
+def explain_path(
+    result: ScanResult, target: str
+) -> tuple[Explanation | None, list[Explanation], int, int]:
     """Explain a specific file or directory inside ``result``.
 
     Children come from the scanned tree, so ignored paths are never exposed.
@@ -156,7 +170,9 @@ def explain_path(result: ScanResult, target: str) -> tuple[Explanation | None, l
         else explain_directory(node.path, node.name)
     )
     children: list[Explanation] = []
-    for child in sorted(node.children, key=lambda c: (not isinstance(c, DirectoryNode), c.name.lower())):
+    for child in sorted(
+        node.children, key=lambda c: (not isinstance(c, DirectoryNode), c.name.lower())
+    ):
         if isinstance(child, DirectoryNode):
             explanation = explain_directory(child.path, child.name)
             count, size = directory_stats(result, child.path)

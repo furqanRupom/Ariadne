@@ -5,9 +5,9 @@ from __future__ import annotations
 import fnmatch
 import os
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 from ariadne.gitignore import GitIgnoreMatcher
 from ariadne.models import DirectoryNode, FileNode, ScanResult
@@ -171,7 +171,7 @@ def scan_directory(path: str | Path, options: ScanOptions | None = None) -> Scan
 
         try:
             entries = sorted(os.scandir(fs_dir), key=lambda e: (not e.is_dir(), e.name.lower()))
-        except OSError as exc:
+        except OSError:
             unreadable.append(node.path or str(root))
             return
 

@@ -3,7 +3,12 @@
 from __future__ import annotations
 
 from ariadne.detection.base import Detector, ProjectContext
-from ariadne.detection.registry import REGISTRY, DetectorRegistry, FunctionDetector, register_builtin_detectors
+from ariadne.detection.registry import (
+    REGISTRY,
+    DetectorRegistry,
+    FunctionDetector,
+    register_builtin_detectors,
+)
 from ariadne.models import Detection, ScanResult
 
 __all__ = [

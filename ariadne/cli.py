@@ -34,7 +34,9 @@ Ariadne works entirely offline: no source code is executed or uploaded.
 
 
 def _add_scan_options(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("path", nargs="?", default=".", help="Project directory to inspect (default: .)")
+    parser.add_argument(
+        "path", nargs="?", default=".", help="Project directory to inspect (default: .)"
+    )
     parser.add_argument(
         "--ignore",
         action="append",
@@ -42,12 +44,22 @@ def _add_scan_options(parser: argparse.ArgumentParser) -> None:
         metavar="PATTERN",
         help="Additional directory or file pattern to ignore (repeatable)",
     )
-    parser.add_argument("--no-gitignore", action="store_true", help="Do not consult .gitignore files")
-    parser.add_argument("--max-depth", type=int, default=12, help="Maximum directory depth (default: 12)")
-    parser.add_argument("--max-files", type=int, default=20_000, help="Maximum files to scan (default: 20000)")
+    parser.add_argument(
+        "--no-gitignore", action="store_true", help="Do not consult .gitignore files"
+    )
+    parser.add_argument(
+        "--max-depth", type=int, default=12, help="Maximum directory depth (default: 12)"
+    )
+    parser.add_argument(
+        "--max-files", type=int, default=20_000, help="Maximum files to scan (default: 20000)"
+    )
     parser.add_argument("--include-hidden", action="store_true", help="Include hidden directories")
-    parser.add_argument("--color", dest="color", action="store_true", default=None, help="Force colored output")
-    parser.add_argument("--no-color", dest="color", action="store_false", help="Disable colored output")
+    parser.add_argument(
+        "--color", dest="color", action="store_true", default=None, help="Force colored output"
+    )
+    parser.add_argument(
+        "--no-color", dest="color", action="store_false", help="Disable colored output"
+    )
     parser.add_argument("-q", "--quiet", action="store_true", help="Suppress non-essential output")
     parser.add_argument("--no-progress", action="store_true", help="Disable progress indicator")
     parser.add_argument("--json", action="store_true", help="Output machine-readable JSON")
@@ -56,7 +68,9 @@ def _add_scan_options(parser: argparse.ArgumentParser) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ariadne",
-        description="Understand unfamiliar project directories and codebases — locally and privately.",
+        description=(
+            "Understand unfamiliar project directories and codebases — locally and privately."
+        ),
         epilog=EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -68,7 +82,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     tree = sub.add_parser("tree", help="Print a clean directory tree")
     _add_scan_options(tree)
-    tree.add_argument("--annotate", action="store_true", help="Annotate recognized files and folders")
+    tree.add_argument(
+        "--annotate", action="store_true", help="Annotate recognized files and folders"
+    )
     tree.add_argument("--dirs-only", action="store_true", help="Show directories only")
     tree.add_argument("--depth", type=int, default=None, help="Limit tree depth")
     tree.add_argument("--dirs", action="store_true", help="Alias for --dirs-only")
@@ -90,8 +106,12 @@ def build_parser() -> argparse.ArgumentParser:
         default="all",
         help="Diagram type to generate (default: all)",
     )
-    diagram.add_argument("--output", "-o", default=None, help="Write diagram(s) to file instead of stdout")
-    diagram.add_argument("--depth", type=int, default=3, help="Max depth for structure diagrams (default: 3)")
+    diagram.add_argument(
+        "--output", "-o", default=None, help="Write diagram(s) to file instead of stdout"
+    )
+    diagram.add_argument(
+        "--depth", type=int, default=3, help="Max depth for structure diagrams (default: 3)"
+    )
 
     export = sub.add_parser("export", help="Export a full Markdown/Mermaid or JSON report")
     _add_scan_options(export)
@@ -153,14 +173,17 @@ def _print_report(printer: Printer, report: ProjectReport, target: str = ".") ->
         printer.bullet(f"Detected: {stack}")
     if report.stats["gitignore_active"]:
         printer.bullet(
-            f".gitignore applied · {stats['ignored_dirs']} dirs and {stats['ignored_files']} files excluded",
+            f".gitignore applied · {stats['ignored_dirs']} dirs "
+            f"and {stats['ignored_files']} files excluded",
             dim=True,
         )
 
     printer.heading("Entry points")
     if report.entry_points:
         for item in report.entry_points[:8]:
-            printer.bullet(f"{item.path} — {item.title} {confidence_badge(item.confidence, printer.color)}")
+            printer.bullet(
+                f"{item.path} — {item.title} {confidence_badge(item.confidence, printer.color)}"
+            )
             if item.reason and not printer.quiet:
                 printer.line(f"      {item.reason}")
     else:
@@ -173,14 +196,16 @@ def _print_report(printer: Printer, report: ProjectReport, target: str = ".") ->
             printer.line(f"      {item.purpose}")
             printer.line(f"      {item.reason}")
     else:
-        printer.bullet("No clear architectural pattern could be confirmed from directory names alone.", dim=True)
+        printer.bullet(
+            "No clear architectural pattern could be confirmed from directory names alone.",
+            dim=True,
+        )
 
     printer.heading("Directory guide")
     if report.directory_guide:
         for item in report.directory_guide[:20]:
-            printer.bullet(
-                f"{item.path}/ — {item.title} {confidence_badge(item.confidence, printer.color)}: {item.purpose}"
-            )
+            badge = confidence_badge(item.confidence, printer.color)
+            printer.bullet(f"{item.path}/ — {item.title} {badge}: {item.purpose}")
     else:
         printer.bullet("No recognized top-level directories.", dim=True)
 
@@ -193,7 +218,9 @@ def _print_report(printer: Printer, report: ProjectReport, target: str = ".") ->
 
     if report.unknowns:
         printer.heading(f"Not classified ({len(report.unknowns)})")
-        printer.line("  Ariadne could not determine the purpose of these items; inspect them directly.")
+        printer.line(
+            "  Ariadne could not determine the purpose of these items; inspect them directly."
+        )
         for unknown in report.unknowns[:12]:
             printer.bullet(unknown, dim=True)
         if len(report.unknowns) > 12:
@@ -207,7 +234,8 @@ def _print_report(printer: Printer, report: ProjectReport, target: str = ".") ->
     printer.line()
     printer.line(
         printer.style(
-            f"Next: `ariadne tree {target} --annotate` · `ariadne diagram {target}` · `ariadne export {target}`",
+            f"Next: `ariadne tree {target} --annotate` · "
+            f"`ariadne diagram {target}` · `ariadne export {target}`",
             "dim",
         )
     )
@@ -302,9 +330,8 @@ def command_explain(args: argparse.Namespace, printer: Printer, progress: Progre
     heading_target = (explanation.path or explanation.title) if explanation else result.root.name
     printer.heading(f"Ariadne explain · {heading_target}")
     if explanation:
-        printer.bullet(
-            f"{explanation.title} {confidence_badge(explanation.confidence, printer.color)} — {explanation.purpose}"
-        )
+        badge = confidence_badge(explanation.confidence, printer.color)
+        printer.bullet(f"{explanation.title} {badge} — {explanation.purpose}")
     printer.line(f"  {file_count} file(s), {total_bytes:,} bytes scanned")
     printer.heading("Contents")
     if not children:
@@ -335,7 +362,8 @@ def command_diagram(args: argparse.Namespace, printer: Printer, progress: Progre
     for kind in ("relationships", "flow"):
         if args.type in {kind, "all"} and kind not in diagrams:
             printer.warn(
-                f"No {kind.replace('_', ' ')} diagram generated: not enough unambiguous evidence in this project."
+                f"No {kind.replace('_', ' ')} diagram generated: "
+                "not enough unambiguous evidence in this project."
             )
 
     if args.json:
@@ -390,11 +418,14 @@ def command_export(args: argparse.Namespace, printer: Printer, progress: Progres
     return 0
 
 
-def command_detectors(args: argparse.Namespace, printer: Printer, progress: ProgressReporter) -> int:
+def command_detectors(
+    args: argparse.Namespace, printer: Printer, progress: ProgressReporter
+) -> int:
     register_builtin_detectors()
     print(f"Registered detectors ({len(REGISTRY.all_detectors())}):\n")
     for detector in REGISTRY.all_detectors():
-        print(f"  {detector.name:<28} {detector.category.value:<13} {getattr(detector, 'description', '')}")
+        description = getattr(detector, "description", "")
+        print(f"  {detector.name:<28} {detector.category.value:<13} {description}")
     print("\nAdd new detectors with @REGISTRY.detector(...) in ariadne/detection/.")
     return 0
 

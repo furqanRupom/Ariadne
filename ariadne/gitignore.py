@@ -136,8 +136,7 @@ class GitIgnoreMatcher:
         path = rel_path.strip("/")
         parts = path.split("/") if path else []
         candidates = [
-            ("/".join(parts[:index]), index < len(parts))
-            for index in range(1, len(parts) + 1)
+            ("/".join(parts[:index]), index < len(parts)) for index in range(1, len(parts) + 1)
         ]
         ignored = False
         for prefix, is_parent in candidates:

@@ -113,9 +113,7 @@ def detect_languages(ctx: ProjectContext) -> list[Detection]:
             by_language[language].append(file_node.path)
 
     detections: list[Detection] = []
-    for language, paths in sorted(
-        by_language.items(), key=lambda item: (-len(item[1]), item[0])
-    ):
+    for language, paths in sorted(by_language.items(), key=lambda item: (-len(item[1]), item[0])):
         # Ignore single stray files (e.g. one shell script in a Python repo).
         if len(paths) < 2 and language not in {"Rust", "Go", "Kotlin", "Swift", "Dart"}:
             continue
@@ -145,9 +143,7 @@ def detect_language_manifests(ctx: ProjectContext) -> list[Detection]:
         if language in seen:
             continue
         matches = [
-            f.path
-            for f in ctx.files
-            if "/" not in f.path and fnmatch.fnmatchcase(f.name, pattern)
+            f.path for f in ctx.files if "/" not in f.path and fnmatch.fnmatchcase(f.name, pattern)
         ]
         if not matches:
             continue
