@@ -12,6 +12,28 @@ It is **fast** (pure Python standard library, no dependencies), **private**
 (everything runs offline; no source code is executed or uploaded), and **honest**
 (when it cannot determine a file's purpose, it says so instead of guessing).
 
+## Preview
+
+![Ariadne terminal preview: analyze, annotated tree, and flow diagram](docs/ariadne-demo.png)
+
+Real output from `ariadne analyze`, `ariadne tree --annotate`, and
+`ariadne diagram --type flow` on [`examples/sample-api`](examples/sample-api).
+
+Ariadne's Mermaid diagrams render directly in GitHub/GitLab Markdown — here is
+the generated flow diagram for the same example:
+
+```mermaid
+%% Application flow (inferred from literal route definitions) — generated locally by Ariadne
+flowchart LR
+  n759e5d8a99["Client request"]
+  n993c113a05["app/main.py<br/>Declared console script"]
+  n759e5d8a99 --> n993c113a05
+  subgraph n8d39d8695a["Detected routes"]
+    n3d7ef7077c["/hello/{name}<br/><small>app/routes.py</small>"]
+  end
+  n993c113a05 --> n3d7ef7077c
+```
+
 ---
 
 ## Why Ariadne?
