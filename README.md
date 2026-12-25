@@ -64,6 +64,17 @@ Which config files matter?* Ariadne answers those questions by combining:
 
 Requires **Python 3.11+**. No third-party runtime packages are needed.
 
+The PyPI distribution is named `ariadne-cli` (the `ariadne` name on PyPI belongs
+to a different project). The installed command and Python import package are
+both `ariadne`.
+
+### From PyPI
+
+```bash
+python -m pip install ariadne-cli
+ariadne --version
+```
+
 ### From a checkout (development install)
 
 ```bash
@@ -77,12 +88,6 @@ ariadne --version
 
 ```bash
 python -m ariadne .
-```
-
-### From PyPI (once published)
-
-```bash
-python -m pip install ariadne
 ```
 
 ## Quick start

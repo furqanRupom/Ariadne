@@ -3,8 +3,8 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ariadne"
-version = "0.1.0"
+name = "ariadne-cli"
+version = "0.1.1"
 description = "Understand unfamiliar project directories, folder structures, and codebases — locally, privately, and without AI."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -28,6 +28,11 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.urls]
+Homepage = "https://github.com/furqanRupom/Ariadne"
+Repository = "https://github.com/furqanRupom/Ariadne"
+Issues = "https://github.com/furqanRupom/Ariadne/issues"
 
 [project.scripts]
 ariadne = "ariadne.cli:main"

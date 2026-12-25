@@ -7,6 +7,6 @@ code from the analyzed project, never uploads anything, and never uses an LLM.
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = ["__version__"]
